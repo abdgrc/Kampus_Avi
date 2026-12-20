@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasarım Dokümanı — Kampüs Görev Avı: Protokol Sessiz Kampüs</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --slate: #1E293B;
+      --ink: #1F2937;
+      --muted: #4B5563;
+      --border: #CBD5E1;
+      --border-dark: #334155;
+      --bg-soft: #F8FAFC;
+      --bg-code: #F1F5F9;
+      --accent: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --green: #15803D;
+      --green-soft: #F0FDF4;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #E2E8F0;
+      color: var(--ink);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.58;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .print-button {
+      background: #22C55E;
+      color: #052E16;
+      border: none;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .print-button:hover {
+      background: #4ADE80;
+    }
+
+    .document {
+      max-width: 210mm;
+      margin: 20px auto 40px auto;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Kapak Sayfası */
+    .cover-page {
+      min-height: 282mm;
+      padding: 26mm 22mm 22mm 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .cover-top {
+      text-align: center;
+      border-bottom: 3px solid var(--navy);
+      padding-bottom: 16px;
+    }
+
+    .cover-uni {
+      font-size: 15pt;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 1px;
+      margin: 0 0 6px 0;
+    }
+
+    .cover-faculty {
+      font-size: 11pt;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .cover-center {
+      text-align: center;
+      padding: 24px 12px;
+      margin: 24px 0;
+      border: 2px solid var(--navy);
+      background: var(--bg-soft);
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      padding: 5px 14px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .cover-title {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 10px 0;
+      line-height: 1.25;
+    }
+
+    .cover-subtitle {
+      font-size: 13.5pt;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 18px 0;
+    }
+
+    .cover-desc {
+      font-size: 10.5pt;
+      color: var(--muted);
+      max-width: 140mm;
+      margin: 0 auto;
+    }
+
+    .cover-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+    }
+
+    .cover-meta td {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      font-size: 10.5pt;
+    }
+
+    .cover-meta td:first-child {
+      width: 36%;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--navy);
+    }
+
+    .cover-footer {
+      text-align: center;
+      font-size: 9.5pt;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* İçerik Alanı */
+    .content {
+      padding: 18mm 18mm 20mm 18mm;
+    }
+
+    .toc-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .toc-box h2 {
+      margin: 0 0 8px 0;
+      padding: 0;
+      border: none;
+      font-size: 12pt;
+    }
+
+    .toc-list {
+      margin: 0;
+      padding-left: 20px;
+      columns: 2;
+      column-gap: 24px;
+      font-size: 9.8pt;
+    }
+
+    .toc-list li {
+      margin-bottom: 4px;
+    }
+
+    .toc-list a {
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    h2 {
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: var(--navy);
+      border-bottom: 2.5px solid var(--navy);
+      padding-bottom: 5px;
+      margin: 26px 0 12px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11.8pt;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 18px 0 8px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h4 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--slate);
+      margin: 12px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 12px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 9.3pt;
+      background: var(--bg-code);
+      color: #0F172A;
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid #E2E8F0;
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--slate);
+      padding: 10px 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.8pt;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 10px 0 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 9.3pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.data-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid var(--navy);
+      font-weight: 700;
+    }
+
+    table.data-table td {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: var(--bg-soft);
+    }
+
+    .pattern-card {
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--accent);
+      background: #FFFFFF;
+      padding: 13px 15px;
+      margin: 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pattern-card.bonus {
+      border-top-color: var(--green);
+    }
+
+    .pattern-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .pattern-card-header h3 {
+      margin: 0;
+      font-size: 11.5pt;
+      color: var(--navy);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 8.2pt;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #BFDBFE;
+    }
+
+    .tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #BBF7D0;
+    }
+
+    .tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: #FDE68A;
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin-top: 6px;
+    }
+
+    .pattern-block {
+      background: var(--bg-soft);
+      border: 1px solid #E2E8F0;
+      padding: 8px 10px;
+      font-size: 9.4pt;
+    }
+
+    .pattern-block strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 3px;
+      font-size: 9.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 9.6pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout.warn {
+      background: var(--amber-soft);
+      border-color: #FDE68A;
+      border-left-color: var(--amber);
+    }
+
+    .figure-box {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      padding: 12px;
+      margin: 14px 0 18px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 8px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-pass {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #86EFAC;
+      font-weight: 700;
+      font-size: 8.5pt;
+      padding: 1px 6px;
+      border-radius: 2px;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      html,
+      body {
+        background: #FFFFFF;
+        font-size: 9.8pt;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .document {
+        max-width: none;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .cover-page {
+        min-height: 266mm;
+        padding: 16mm 14mm 12mm 14mm;
+        border-bottom: none;
+      }
+
+      .content {
+        padding: 0;
+      }
+
+      .tag,
+      .status-pass,
+      .cover-badge,
+      table.data-table th,
+      .callout,
+      .pattern-block,
+      .toc-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">Campus Quest — Tasarım Dokümanı (A4 PDF Baskıya Hazır)</div>
+    <button class="print-button" type="button" onclick="window.print()">PDF Olarak Yazdır / Kaydet</button>
+  </div>
+
+  <div class="document">
+    <!-- ==================== KAPAK SAYFASI ==================== -->
+    <section class="cover-page">
+      <div class="cover-top">
+        <p class="cover-uni">İZMİR KÂTİP ÇELEBİ ÜNİVERSİTESİ</p>
+        <p class="cover-faculty">Mühendislik ve Mimarlık Fakültesi • Yazılım Mühendisliği Bölümü</p>
+      </div>
+
+      <div class="cover-center">
+        <div class="cover-badge">Tasarım Desenleri Dersi • 2026</div>
+        <h1 class="cover-title">KAMPÜS GÖREV AVI</h1>
+        <p class="cover-subtitle">Protokol: Sessiz Kampüs — Yazılım Mimarisi ve Tasarım Dokümanı</p>
+        <p class="cover-desc">
+          Çevrimdışı (Offline-First) QR Tabanlı Kampüs Macera Oyunu için MVVM + Katmanlı Mimari,
+          SQLite Repository Kalıcılığı ve 5 GoF Tasarım Deseni (Builder, Composite, State, Observer, Adapter)
+          Tasarım ve Doğrulama Raporu
+        </p>
+      </div>
+
+      <div>
+        <table class="cover-meta">
+          <tr>
+            <td>Öğrenci Adı Soyadı</td>
+            <td>Abdurrahman Gürçay</td>
+          </tr>
+          <tr>
+            <td>Öğrenci Numarası</td>
+            <td>230401119</td>
+          </tr>
+          <tr>
+            <td>Ders Adı ve Dönemi</td>
+            <td>Tasarım Desenleri — 2026</td>
+          </tr>
+          <tr>
+            <td>Kurum</td>
+            <td>İzmir Kâtip Çelebi Üniversitesi</td>
+          </tr>
+          <tr>
+            <td>Proje Başlığı</td>
+            <td>Kampüs Görev Avı — Protokol: Sessiz Kampüs</td>
+          </tr>
+          <tr>
+            <td>Teknoloji Yığını</td>
+            <td>Flutter / Dart (^3.11.4), SQLite (sqflite + sqflite_common_ffi), mobile_scanner, audioplayers</td>
+          </tr>
+          <tr>
+            <td>Mimari &amp; Desenler</td>
+            <td>MVVM + 3 Katmanlı Mimari, Repository Pattern, Builder, Composite, State, Observer, Adapter (Bonus)</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="cover-footer">
+        İzmir Kâtip Çelebi Üniversitesi • Tasarım Desenleri Bireysel Proje Tasarım Dokümanı • 2026
+      </div>
+    </section>
+
+    <!-- ==================== RAPOR İÇERİĞİ ==================== -->
+    <main class="content">
+      <nav class="toc-box">
+        <h2>İçindekiler</h2>
+        <ol class="toc-list">
+          <li><a href="#sec-arch">Mimari Genel Bakış (MVVM + Katmanlı Mimari)</a></li>
+          <li><a href="#sec-data">Veri Modeli ve Kalıcılık (SQLite + Repository)</a></li>
+          <li><a href="#sec-patterns">Uygulanan Tasarım Desenleri ve Genişletilebilirlik</a></li>
+          <li><a href="#sec-uml">UML Diyagramları (Sınıf ve Durum Diyagramı)</a></li>
+          <li><a href="#sec-rules">Oyun Kuralları, Kabul Kontrolleri ve Sınırlılıklar</a></li>
+          <li><a href="#sec-ai">Yapay Zekâ Desteği Beyanı ve Kaynakça</a></li>
+        </ol>
+      </nav>
+
+      <!-- ==================== BÖLÜM 1 ==================== -->
+      <section id="sec-arch">
+        <h2>1. Mimari Genel Bakış (MVVM + Katmanlı Mimari)</h2>
+        <p>
+          <strong>Campus Quest — Protokol: Sessiz Kampüs</strong> uygulaması, iş kurallarının kullanıcı arayüzünden ve
+          veritabanı teknolojisinden kesin biçimde ayrıştırılması amacıyla <strong>MVVM (Model-View-ViewModel)</strong>
+          ve
+          <strong>3 Katmanlı Mimari</strong> birleşimi üzerine kurulmuştur. Kod tabanı <code>lib/</code> altında üç
+          kesin
+          sorumluluk sınırına bölünmüştür:
+        </p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Katman</th>
+              <th style="width: 24%;">Dizin</th>
+              <th style="width: 34%;">Temel Sorumluluklar</th>
+              <th style="width: 22%;">Bağımlılık Kuralı (DIP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Domain (İş Mantığı)</strong></td>
+              <td><code>lib/domain/</code></td>
+              <td>
+                Saf domain varlıkları (<code>QuestTask</code>, <code>GameSession</code>), oyun motoru
+                (<code>GameEngineService</code>), 5 GoF tasarım deseni ve <code>GameSessionRepository</code> arayüzü.
+              </td>
+              <td><strong>Sıfır</strong> Flutter UI (<code>package:flutter/...</code>) ve SQLite (<code>sqflite</code>)
+                bağımlılığı.</td>
+            </tr>
+            <tr>
+              <td><strong>Data (Veri &amp; Kalıcılık)</strong></td>
+              <td><code>lib/data/</code></td>
+              <td>
+                SQLite veritabanı kurulumu (<code>AppDatabase</code>), <code>SqliteGameSessionRepository</code>
+                uygulaması
+                ve çevrimdışı senaryo verisi (<code>buildSilentCampusScenario</code>).
+              </td>
+              <td>Yalnızca <code>domain</code> arayüzlerine bağımlıdır; <code>presentation</code> katmanını bilmez.</td>
+            </tr>
+            <tr>
+              <td><strong>Presentation (Arayüz)</strong></td>
+              <td><code>lib/presentation/</code></td>
+              <td>
+                <code>GameViewModel</code> (<code>ChangeNotifier</code> + Observer), retro piksel tema
+                (<code>PixelTheme</code>), atmosfer bileşenleri ve 6 zorunlu ekran.
+              </td>
+              <td>Yalnızca <code>domain</code> sözleşmeleri ve <code>GameViewModel</code> üzerinden konuşur; SQL
+                içermez.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>1.1 Bağımlılıkların Tersine Çevrilmesi (DIP) ve Veri/Olay Akışı</h3>
+        <p>
+          Yüksek seviyeli iş mantığı sınıfı olan <code>GameEngineService</code>, somut SQLite sınıfına değil,
+          <code>lib/domain/repositories/game_session_repository.dart</code> içinde tanımlı soyut
+          <code>GameSessionRepository</code> arayüzüne bağımlıdır. Böylece üretim ortamında
+          <code>SqliteGameSessionRepository</code>, hızlı birim testlerinde ise
+          <code>InMemoryGameSessionRepository</code>
+          tek bir satır iş kuralı değişmeden enjekte edilebilir.
+        </p>
+        <p>
+          Kullanıcı aksiyonları tek yönlü ve öngörülebilir bir hat izler: Ekranlar (<code>View</code>) kullanıcı
+          girdisini
+          <code>GameViewModel</code> metotlarına (<code>submitStationCode</code>, <code>requestHint</code>,
+          <code>submitAnswer</code>) iletir. <code>GameViewModel</code> bu çağrıları <code>GameEngineService</code>'e
+          delege eder. Oyun motoru durum makinesini (<code>TaskProgressContext</code>) çalıştırır, <strong>önce</strong>
+          <code>repository.saveSession(session)</code> ile değişikliği SQLite'a atomik olarak kaydeder ve
+          <strong>yalnızca kayıt başarılı olduktan sonra</strong> <code>GameEventPublisher.publish(...)</code> ile
+          domain
+          olayını yayımlar. <code>GameEventListener</code> uygulayan <code>GameViewModel</code> olayı yakalayarak banner
+          mesajlarını, yeni açılan görevleri ve final aydınlanma bayrağını güncelleyip <code>notifyListeners()</code>
+          ile
+          ekranları yeniler.
+        </p>
+
+        <div class="figure-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" role="img"
+            aria-label="MVVM ve Katmanlı Mimari Veri ve Olay Akışı">
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B" />
+              </marker>
+              <marker id="arch-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+              </marker>
+              <marker id="arch-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9"
+                orient="auto">
+                <path d="M 1 1 L 11 6 L 1 11 Z" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5" />
+              </marker>
+            </defs>
+
+            <!-- Layer backgrounds -->
+            <rect x="10" y="12" width="285" height="245" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+            <text x="24" y="34" font-size="12" font-weight="700" fill="#1D4ED8">PRESENTATION KATMANI</text>
+
+            <rect x="315" y="12" width="350" height="245" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+            <text x="329" y="34" font-size="12" font-weight="700" fill="#0F172A">DOMAIN KATMANI (SAF DART)</text>
+
+            <rect x="685" y="12" width="265" height="245" rx="4" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" />
+            <text x="699" y="34" font-size="12" font-weight="700" fill="#15803D">DATA KATMANI (SQLITE)</text>
+
+            <!-- Presentation Boxes -->
+            <rect x="26" y="54" width="252" height="62" rx="3" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" />
+            <text x="152" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">6 Zorunlu Ekran
+              (Views)</text>
+            <text x="152" y="94" text-anchor="middle" font-size="9.5" fill="#475569">Home, Intro, Map, QR, Detail,
+              Clues, History</text>
+
+            <rect x="26" y="156" width="252" height="82" rx="3" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8" />
+            <text x="152" y="178" text-anchor="middle" font-size="11.5" font-weight="700"
+              fill="#0F172A">GameViewModel</text>
+            <text x="152" y="195" text-anchor="middle" font-size="9.5" fill="#1D4ED8">ChangeNotifier +
+              GameEventListener</text>
+            <text x="152" y="213" text-anchor="middle" font-size="9" fill="#475569">UI durumu, banner, dinamik
+              yönlendirme</text>
+            <text x="152" y="227" text-anchor="middle" font-size="9" fill="#475569">(Bağımsız puan eklemez)</text>
+
+            <!-- Domain Boxes -->
+            <rect x="332" y="54" width="316" height="68" rx="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <text x="490" y="76" text-anchor="middle" font-size="11.5" font-weight="700"
+              fill="#0F172A">GameEngineService</text>
+            <text x="490" y="94" text-anchor="middle" font-size="9.5" fill="#475569">State + Adapter + Scenario
+              orkestrasyonu</text>
+            <text x="490" y="110" text-anchor="middle" font-size="9" fill="#B45309">1) Önce saveSession() → 2) Sonra
+              publish()</text>
+
+            <rect x="332" y="142" width="150" height="46" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4" />
+            <text x="407" y="162" text-anchor="middle" font-size="10.5" font-weight="700"
+              fill="#0F172A">GameEventPublisher</text>
+            <text x="407" y="177" text-anchor="middle" font-size="9" fill="#475569">Observer (Subject)</text>
+
+            <rect x="498" y="142" width="150" height="46" rx="3" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"
+              stroke-dasharray="4,2" />
+            <text x="573" y="160" text-anchor="middle" font-size="9" fill="#15803D">&lt;&lt;interface&gt;&gt;</text>
+            <text x="573" y="176" text-anchor="middle" font-size="10" font-weight="700"
+              fill="#0F172A">GameSessionRepository</text>
+
+            <rect x="332" y="202" width="316" height="40" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+            <text x="490" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">Entities &amp;
+              GoF Desenleri</text>
+            <text x="490" y="234" text-anchor="middle" font-size="8.8" fill="#475569">ScenarioBuilder • TaskGroup •
+              TaskState • StationCodeInputAdapter</text>
+
+            <!-- Data Boxes -->
+            <rect x="702" y="54" width="232" height="68" rx="3" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6" />
+            <text x="818" y="76" text-anchor="middle" font-size="11" font-weight="700"
+              fill="#0F172A">SqliteGameSessionRepository</text>
+            <text x="818" y="94" text-anchor="middle" font-size="9.2" fill="#475569">Atomik db.transaction(...)
+              upsert</text>
+            <text x="818" y="109" text-anchor="middle" font-size="9" fill="#475569">save / getActive / history /
+              archive</text>
+
+            <rect x="702" y="148" width="232" height="90" rx="3" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4" />
+            <text x="818" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">AppDatabase
+              (SQLite)</text>
+            <text x="818" y="187" text-anchor="middle" font-size="9.2" fill="#475569">sqflite (Mobil) /
+              sqflite_common_ffi (Desktop)</text>
+            <text x="818" y="204" text-anchor="middle" font-size="8.8" fill="#334155">game_sessions •
+              task_progress</text>
+            <text x="818" y="218" text-anchor="middle" font-size="8.8" fill="#334155">discovered_clues (PRAGMA FK =
+              ON)</text>
+
+            <!-- Arrows -->
+            <!-- View <-> ViewModel -->
+            <line x1="125" y1="116" x2="125" y2="156" stroke="#1E293B" stroke-width="1.5"
+              marker-end="url(#arch-arrow)" />
+            <text x="78" y="141" font-size="8.5" fill="#1E293B">Aksiyonlar</text>
+            <line x1="180" y1="156" x2="180" y2="116" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="4,2"
+              marker-end="url(#arch-arrow-blue)" />
+            <text x="187" y="141" font-size="8.5" fill="#1D4ED8">notifyListeners</text>
+
+            <!-- ViewModel -> GameEngineService -->
+            <path d="M 278 175 L 304 175 L 304 88 L 332 88" fill="none" stroke="#1E293B" stroke-width="1.5"
+              marker-end="url(#arch-arrow)" />
+
+            <!-- GameEngineService -> Publisher & Repo -->
+            <line x1="407" y1="122" x2="407" y2="142" stroke="#1E293B" stroke-width="1.5"
+              marker-end="url(#arch-arrow)" />
+            <line x1="573" y1="122" x2="573" y2="142" stroke="#1E293B" stroke-width="1.5"
+              marker-end="url(#arch-arrow)" />
+
+            <!-- Publisher -> ViewModel (Observer callback) -->
+            <path d="M 332 165 L 309 165 L 309 205 L 278 205" fill="none" stroke="#1D4ED8" stroke-width="1.5"
+              stroke-dasharray="4,2" marker-end="url(#arch-arrow-blue)" />
+            <text x="282" y="220" font-size="8" fill="#1D4ED8">onGameEvent</text>
+
+            <!-- SqliteRepo implements GameSessionRepository (DIP) -->
+            <path d="M 702 88 L 672 88 L 672 165 L 648 165" fill="none" stroke="#15803D" stroke-width="1.6"
+              stroke-dasharray="5,3" marker-end="url(#arch-tri)" />
+            <text x="653" y="80" font-size="8.2" font-weight="700" fill="#15803D">DIP</text>
+
+            <!-- SqliteRepo -> AppDatabase -->
+            <line x1="818" y1="122" x2="818" y2="148" stroke="#1E293B" stroke-width="1.5"
+              marker-end="url(#arch-arrow)" />
+          </svg>
+          <div class="figure-caption">Şekil 1 — MVVM + 3 Katmanlı Mimari, DIP Sınırı ve Save-Before-Publish Olay Akışı
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 2 ==================== -->
+      <section id="sec-data">
+        <h2>2. Veri Modeli ve Kalıcılık (SQLite + Repository Pattern)</h2>
+        <p>
+          Tüm oturum ilerlemesi, görev durumları, yanlış deneme sayaçları, açılan ipucu indeksleri, keşfedilen ipucu
+          günlüğü ve geçmiş oyun kayıtları cihaz üzerinde yerel SQLite veritabanında (<code>campus_quest.db</code>)
+          saklanır. <code>AppDatabase.ensureFfiInitialized()</code> metodu Windows/Linux/macOS ve masaüstü test
+          ortamlarında <code>sqflite_common_ffi</code> fabrikasını tek seferlik başlatırken, Android/iOS platformlarında
+          yerleşik <code>sqflite</code> motorunu kullanır.
+        </p>
+
+        <h3>2.1 Veritabanı Şeması ve İlişkisel Bütünlük</h3>
+        <p>
+          Her veritabanı bağlantısı açıldığında <code>onConfigure</code> kancasında
+          <code>PRAGMA foreign_keys = ON</code>
+          çalıştırılarak ilişkisel bütünlük zorunlu kılınır. Şema üç normalize tablodan oluşur:
+        </p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 19%;">Tablo Adı</th>
+              <th style="width: 47%;">Sütunlar ve Tipler</th>
+              <th style="width: 34%;">Anahtarlar ve Kısıtlar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>game_sessions</code></td>
+              <td>
+                <code>id TEXT</code>, <code>scenario_id TEXT NOT NULL</code>, <code>started_at TEXT NOT NULL</code>,
+                <code>completed_at TEXT</code>, <code>is_active INTEGER NOT NULL</code> (1=aktif, 0=arşiv/tamamlandı)
+              </td>
+              <td>
+                <code>PRIMARY KEY (id)</code><br>
+                İndeks: <code>idx_game_sessions_scenario_active (scenario_id, is_active)</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>task_progress</code></td>
+              <td>
+                <code>session_id TEXT NOT NULL</code>, <code>task_id TEXT NOT NULL</code>,
+                <code>status TEXT NOT NULL</code> (<code>locked|ready|inProgress|completed</code>),
+                <code>wrong_attempts INTEGER NOT NULL</code>,
+                <code>used_hint_indices TEXT NOT NULL</code> (örn. <code>"0,1"</code> veya <code>""</code>),
+                <code>earned_score INTEGER NOT NULL</code>
+              </td>
+              <td>
+                <code>PRIMARY KEY (session_id, task_id)</code><br>
+                <code>FOREIGN KEY (session_id) REFERENCES game_sessions(id) ON DELETE CASCADE</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>discovered_clues</code></td>
+              <td>
+                <code>id INTEGER PRIMARY KEY AUTOINCREMENT</code>,
+                <code>session_id TEXT NOT NULL</code>,
+                <code>clue_text TEXT NOT NULL</code>
+              </td>
+              <td>
+                <code>UNIQUE (session_id, clue_text)</code><br>
+                <code>FOREIGN KEY (session_id) REFERENCES game_sessions(id) ON DELETE CASCADE</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>2.2 Repository Arayüzü ve Atomik İşlem (Transaction) Mantığı</h3>
+        <p>
+          <code>GameSessionRepository</code> dört temel kalıcılık operasyonunu tanımlar:
+          <code>saveSession(GameSession)</code>, <code>getActiveSession(Scenario)</code>,
+          <code>getSessionHistory(Scenario)</code> ve <code>archiveActiveSessions(String scenarioId)</code>.
+          <code>SqliteGameSessionRepository</code> hem doğrudan <code>Database</code> örneğiyle hem de
+          <code>SqliteGameSessionRepository.fromProvider(...)</code> tembel sağlayıcı kurucusuyla enjekte edilebilir.
+        </p>
+        <div class="callout">
+          <strong>Atomik Kayıt ve ON DELETE CASCADE Koruması:</strong>
+          <code>saveSession</code> metodu tüm yazma adımlarını tek bir <code>db.transaction((txn) async { ... })</code>
+          bloğunda yürütür. Mevcut oturum güncellenirken <code>INSERT OR REPLACE</code>'in SQLite'ta satırı silip
+          yeniden
+          ekleyerek <code>ON DELETE CASCADE</code> tetiklemesini önlemek amacıyla önce <code>txn.update(...)</code>
+          denenir;
+          etkilenen satır <code>0</code> ise <code>txn.insert(...)</code> çalıştırılır. Ardından
+          <code>task_progress</code>
+          satırları <code>ConflictAlgorithm.replace</code> ile, <code>discovered_clues</code> satırları ise
+          <code>ConflictAlgorithm.ignore</code> ile yazılır; böylece keşfedilen ipuçlarının sırası ve tekilliği korunur.
+        </div>
+        <p>
+          Geri yükleme aşamasında <code>_hydrateSession</code>, veritabanından okunan metin durum değerlerini
+          <code>TaskState.fromStatus(...)</code> aracılığıyla somut State nesnelerine dönüştürür ve virgülle ayrılmış
+          <code>used_hint_indices</code> alanını <code>Set&lt;int&gt;</code> kümesine çevirerek oturumu uygulama
+          kapanmadan
+          önceki hâliyle birebir canlandırır.
+        </p>
+      </section>
+
+      <!-- ==================== BÖLÜM 3 ==================== -->
+      <section id="sec-patterns" class="page-break">
+        <h2>3. Uygulanan Tasarım Desenleri ve Gerekçeleri</h2>
+        <p>
+          Bireysel proje gereksinimi olan <strong>4 zorunlu GoF deseni</strong> (Builder, Composite, State, Observer)
+          ile
+          çapraz platform QR/elle kod girişini birleştiren <strong>1 bonus GoF deseni</strong> (Adapter) domain
+          katmanında
+          saf Dart ile uygulanmıştır.
+        </p>
+
+        <!-- 3.1 Builder -->
+        <div class="pattern-card">
+          <div class="pattern-card-header">
+            <h3>3.1 Builder Pattern (Yaratımsal)</h3>
+            <span class="tag">Zorunlu GoF #1</span>
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern-block">
+              <strong>Tasarım Problemi</strong>
+              Çok görevli, gruplu ve önkoşul graflı bir senaryoyu tek bir devasa kurucuyla oluşturmak hata eğilimlidir;
+              yinelenen görev/istasyon kodları, kopuk önkoşul referansları veya döngüsel bağımlılıklar (cycle) oyunu
+              kilitler.
+            </div>
+            <div class="pattern-block">
+              <strong>Katılan Sınıflar ve Arayüzler</strong>
+              <code>ScenarioBuilder</code> (fluent metotlar: <code>setId</code>, <code>setTitle</code>,
+              <code>setIntroStory</code>, <code>setFinalRevealStory</code>, <code>addGroup</code>, <code>build</code>),
+              değişmez <code>Scenario</code> (özel kurucu <code>Scenario._</code>, unmodifiable koleksiyonlar),
+              <code>ScenarioValidationException</code>.
+            </div>
+            <div class="pattern-block">
+              <strong>Çalışan Kullanım Senaryosu</strong>
+              <code>buildSilentCampusScenario()</code> senaryoyu adım adım kurar. <code>build()</code> sırayla:
+              (a) boş alan/grup/görev, (b) yinelenen <code>task.id</code>, (c) büyük/küçük harf duyarsız yinelenen
+              <code>stationCode</code>, (d) bilinmeyen önkoşul ve öz-bağımlılık, (e) <strong>3 renkli DFS</strong>
+              (<code>unvisited</code>/<code>visiting</code>/<code>visited</code>) ile döngü kontrolü yapar; ihlalde
+              <code>ScenarioValidationException</code> fırlatır.
+            </div>
+            <div class="pattern-block">
+              <strong>Genişletilebilirlik</strong>
+              Yeni senaryolar (örn. farklı fakülte hikâyeleri veya JSON'dan okunan harici senaryolar) aynı
+              <code>ScenarioBuilder</code> üzerinden kurularak otomatik graf doğrulaması kazanır; ek doğrulama adımları
+              yalnızca <code>build()</code> hattına eklenir.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.2 Composite -->
+        <div class="pattern-card">
+          <div class="pattern-card-header">
+            <h3>3.2 Composite Pattern (Yapısal)</h3>
+            <span class="tag">Zorunlu GoF #2</span>
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern-block">
+              <strong>Tasarım Problemi</strong>
+              Görev haritasında tekil istasyon görevleri ile adlandırılmış bölümlerin (<em>G1: Gölgedeki İzler</em>,
+              <em>G2: Büyük Yüzleşme</em>) tamamlanma sayıları ve yüzdelerinin tek tip arayüzle, kod tekrarı olmadan
+              hesaplanması gerekir.
+            </div>
+            <div class="pattern-block">
+              <strong>Katılan Sınıflar ve Arayüzler</strong>
+              <code>QuestComponent</code> (soyut bileşen: <code>totalTaskCount</code>, <code>completedTaskCount</code>,
+              <code>completionPercentage</code>, <code>flattenTasks</code>), <code>TaskLeaf</code> (tekil
+              <code>QuestTask</code> yaprağı), <code>TaskGroup</code> (alt <code>QuestComponent</code> listesi tutan
+              bileşik düğüm).
+            </div>
+            <div class="pattern-block">
+              <strong>Çalışan Kullanım Senaryosu</strong>
+              <code>QuestMapView</code> her <code>TaskGroup</code> için
+              <code>group.completionPercentage(completedIds)</code>
+              çağrısıyla piksel ilerleme çubuğunu dinamik çizer (örn. G1: %0 → %33 → %67 → %100; G2: %0 → %50 → %100).
+              Grup üyeliği, görevlerin <code>prerequisites</code> grafından kesinlikle bağımsızdır; örtük kilit
+              oluşturmaz.
+            </div>
+            <div class="pattern-block">
+              <strong>Genişletilebilirlik</strong>
+              <code>TaskGroup</code> iç içe alt grupları (bölüm → alt bölüm → görev) doğrudan destekler;
+              <code>ScenarioBuilder</code>'ın <code>flattenTasks()</code> çağrısı ve arayüz yüzde hesapları değişmeden
+              çalışmaya devam eder.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.3 State -->
+        <div class="pattern-card">
+          <div class="pattern-card-header">
+            <h3>3.3 State Pattern (Davranışsal)</h3>
+            <span class="tag">Zorunlu GoF #3</span>
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern-block">
+              <strong>Tasarım Problemi</strong>
+              Bir görevin <code>Locked</code>, <code>Ready</code>, <code>InProgress</code> ve <code>Completed</code>
+              yaşam döngüsü boyunca QR tarama, ipucu isteme ve cevap gönderme kurallarını dağınık <code>if-else</code>
+              bloklarıyla yönetmek hem okunabilirliği bozar hem de ödül/ceza tekrar hatalarına yol açar.
+            </div>
+            <div class="pattern-block">
+              <strong>Katılan Sınıflar ve Arayüzler</strong>
+              <code>TaskProgressContext</code> (bağlam: yanlış deneme, açılan ipuçları, puan ve geçerli durum),
+              <code>TaskState</code> (soyut durum + <code>fromStatus</code> fabrikası), <code>LockedState</code>,
+              <code>ReadyState</code>, <code>InProgressState</code>, <code>CompletedState</code> ve
+              <code>TaskActionResult</code>.
+            </div>
+            <div class="pattern-block">
+              <strong>Çalışan Kullanım Senaryosu</strong>
+              <code>LockedState</code> tarama/ipucu/cevabı reddeder ve yalnızca tüm önkoşullar tamamlandığında
+              <code>ReadyState</code>'e geçer. <code>ReadyState</code> geçerli QR taramasında
+              <code>InProgressState</code>
+              açar. <code>InProgressState</code> ipucu tekrarında <code>recordHintUsage</code> ile ek ceza kesmez; doğru
+              cevapta <code>calculateCurrentScore()</code> hesaplayıp <code>CompletedState</code>'e geçer.
+              <code>CompletedState</code> tekrar cevap veya taramada <code>scoreAwarded: false</code> döndürerek ödül
+              idempotency'yi garanti eder.
+            </div>
+            <div class="pattern-block">
+              <strong>Genişletilebilirlik</strong>
+              Örneğin süreli görevler için <code>ExpiredState</code> veya askıya alınan görevler için
+              <code>PausedState</code> yeni bir <code>TaskState</code> alt sınıfı olarak eklenebilir; mevcut durum
+              sınıflarının davranışları bozulmaz.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.4 Observer -->
+        <div class="pattern-card">
+          <div class="pattern-card-header">
+            <h3>3.4 Observer Pattern (Davranışsal)</h3>
+            <span class="tag">Zorunlu GoF #4</span>
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern-block">
+              <strong>Tasarım Problemi</strong>
+              Görev başladığında, ipucu açıldığında, yanlış cevap verildiğinde veya görev/senaryo tamamlandığında
+              arayüz banner'ı, ipucu günlüğü, dinamik yönlendirme ve final aydınlanması senkron güncellenmeli; ancak
+              domain motoru UI bileşenlerine doğrudan bağlanmamalıdır.
+            </div>
+            <div class="pattern-block">
+              <strong>Katılan Sınıflar ve Arayüzler</strong>
+              <code>GameEventPublisher</code> (Subject: <code>subscribe</code>, <code>unsubscribe</code>,
+              <code>publish</code>), <code>GameEventListener</code> (Observer arayüzü), değişmez olay hiyerarşisi
+              (<code>GameEvent</code> → <code>TaskStartedEvent</code>, <code>HintUsedEvent</code>,
+              <code>WrongAnswerEvent</code>, <code>TaskCompletedEvent</code>, <code>ScenarioCompletedEvent</code>) ve
+              dinleyici <code>GameViewModel</code>.
+            </div>
+            <div class="pattern-block">
+              <strong>Çalışan Kullanım Senaryosu</strong>
+              <code>GameEngineService</code>, <code>await repository.saveSession(session)</code> tamamlandıktan
+              <strong>sonra</strong> ilgili olayı yayımlar (kayıt hata verirse olay yayımlanmaz).
+              <code>GameViewModel</code>
+              olayı aldığında yalnızca görsel durumu (banner, <code>lastDynamicGuidance</code>,
+              <code>pendingFinalReveal</code>) günceller ve kesinlikle bağımsız puan eklemez.
+            </div>
+            <div class="pattern-block">
+              <strong>Genişletilebilirlik</strong>
+              Ses/efekt tetikleyici, başarı rozeti (Achievement) dinleyicisi veya yerel telemetri kaydedicisi yeni bir
+              <code>GameEventListener</code> olarak <code>eventPublisher.subscribe(...)</code> ile motor kodunu
+              değiştirmeden eklenebilir.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.5 Adapter -->
+        <div class="pattern-card bonus">
+          <div class="pattern-card-header">
+            <h3>3.5 Adapter Pattern (Yapısal — Çapraz Platform Giriş Uyarlayıcısı)</h3>
+            <span class="tag green">Bonus GoF #5</span>
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern-block">
+              <strong>Tasarım Problemi</strong>
+              Mobil cihazlarda kamera QR tarayıcısı farklı biçimlerde (<code>IKCU-ST-01</code>,
+              <code>QR: IKCU-ST-01</code>,
+              <code>campusquest://station/IKCU-ST-01</code>) ham veri üretirken, Windows/emülatör veya kamerasız
+              ortamda kullanıcı istasyon kodunu elle girer. Her iki kanalın aynı doğrulama kurallarıyla çalışması
+              gerekir.
+            </div>
+            <div class="pattern-block">
+              <strong>Katılan Sınıflar ve Arayüzler</strong>
+              <code>StationCodeInputAdapter</code> (Target arayüzü: <code>adapt(String? rawInput)</code>),
+              <code>StationScanResult</code> &amp; <code>StationCodeSource</code> (uyarlanmış çıktı),
+              <code>QrPayloadAdapter</code> (kamera QR uyarlayıcısı), <code>ManualCodeEntryAdapter</code> (elle giriş
+              uyarlayıcısı).
+            </div>
+            <div class="pattern-block">
+              <strong>Çalışan Kullanım Senaryosu</strong>
+              <code>GameEngineService.processStationInput(...)</code> yalnızca <code>StationCodeInputAdapter</code>
+              sözleşmesini tanır. <code>QrScannerView</code> kamera taramasında <code>QrPayloadAdapter</code>, elle
+              girişte
+              <code>ManualCodeEntryAdapter</code> seçerek her iki kanalı da aynı regex
+              (<code>^[A-Z0-9][A-Z0-9\-]{2,31}$</code>)
+              ve senaryo eşleştirme hattından geçirir.
+            </div>
+            <div class="pattern-block">
+              <strong>Genişletilebilirlik</strong>
+              Gelecekte NFC etiketi veya BLE/GPS yakınlık sensörü eklendiğinde mevcut motor değişmeden yeni bir
+              <code>StationCodeInputAdapter</code> uygulaması yazmak yeterlidir.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.6 OCP Genişletilebilirlik -->
+        <h3>3.6 Genişletilebilirlik Analizi (Open/Closed Principle — OCP)</h3>
+        <ul>
+          <li>
+            <strong>Yeni Giriş Yöntemi Ekleme (NFC / GPS):</strong> <code>StationCodeInputAdapter</code> arayüzünü
+            uygulayan bir <code>NfcTagInputAdapter</code> veya <code>GpsStationAdapter</code> sınıfı yazılıp ham sensör
+            verisi <code>StationScanResult.valid(normalizedCode: ...)</code> biçimine uyarlandığında,
+            <code>GameEngineService.processStationInput</code> ve tüm State/Repository kodu sıfır değişiklikle çalışır.
+          </li>
+          <li>
+            <strong>Yeni Görev veya Cevap Türü Ekleme:</strong> <code>AnswerType</code> enum'una yeni bir tür (örn.
+            <code>orderedSequence</code> veya <code>photoEvidence</code>) eklenip <code>QuestTask.validateAnswer</code>
+            (veya ayrı bir <code>AnswerValidator</code> stratejisi) ile <code>TaskDetailView._buildAnswerInput</code>
+            genişletildiğinde Builder, Composite, State ve SQLite şeması bozulmaz.
+          </li>
+          <li>
+            <strong>Yeni Puanlama Kuralı Ekleme:</strong> <code>TaskProgressContext.calculateCurrentScore()</code>
+            hesabı
+            tek bir noktada kapsüllenmiştir; farklı senaryolar için zaman bonusu veya farklı ceza ağırlıkları
+            gerektiğinde
+            bir <code>ScoringStrategy</code> arayüzü enjekte edilerek mevcut oturum ve kalıcılık akışı değiştirilmeden
+            yeni puanlama politikaları tanımlanabilir.
+          </li>
+        </ul>
+      </section>
+
+      <!-- ==================== BÖLÜM 4 ==================== -->
+      <section id="sec-uml" class="page-break">
+        <h2>4. UML Diyagramları</h2>
+
+        <h3>4.1 UML Sınıf Diyagramı (Class Diagram)</h3>
+        <p>
+          Aşağıdaki vektörel UML sınıf diyagramı; domain varlıklarını, 5 GoF tasarım desenini, kalıcılık katmanını
+          (<code>GameSessionRepository</code> / <code>SqliteGameSessionRepository</code>), oyun motorunu
+          (<code>GameEngineService</code>) ve sunum katmanı ViewModel'ini (<code>GameViewModel</code>) standart UML
+          ilişki notasyonuyla (kalıtım, gerçekleştirme, bağımlılık ve bileşim) göstermektedir.
+        </p>
+
+        <div class="figure-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 740" role="img"
+            aria-label="Campus Quest UML Sınıf Diyagramı">
+            <defs>
+              <!-- Inheritance: hollow closed triangle -->
+              <marker id="uml-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10"
+                orient="auto">
+                <path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+              </marker>
+              <!-- Realization: hollow closed triangle (blue/green) -->
+              <marker id="uml-impl" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10"
+                orient="auto">
+                <path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" />
+              </marker>
+              <!-- Association / dependency: open arrow -->
+              <marker id="uml-assoc" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8"
+                orient="auto">
+                <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6" />
+              </marker>
+              <!-- Composition diamond at start -->
+              <marker id="uml-comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8"
+                orient="auto">
+                <path d="M 1 5 L 7 1 L 13 5 L 7 9 Z" fill="#0F172A" />
+              </marker>
+            </defs>
+
+            <!-- Background panel -->
+            <rect x="0" y="0" width="1080" height="740" fill="#FFFFFF" />
+
+            <!-- ===== ROW 1: PRESENTATION & ENGINE & REPOSITORY ===== -->
+            <!-- GameViewModel -->
+            <g transform="translate(18, 18)">
+              <rect width="235" height="128" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+              <line x1="0" y1="34" x2="235" y2="34" stroke="#1D4ED8" stroke-width="1.2" />
+              <line x1="0" y1="78" x2="235" y2="78" stroke="#1D4ED8" stroke-width="1" />
+              <text x="117" y="14" text-anchor="middle" font-size="8.5"
+                fill="#1D4ED8">&lt;&lt;ChangeNotifier&gt;&gt;</text>
+              <text x="117" y="28" text-anchor="middle" font-size="11" font-weight="700"
+                fill="#0F172A">GameViewModel</text>
+              <text x="8" y="49" font-size="8.8" fill="#1E293B">+ activeSession: GameSession?</text>
+              <text x="8" y="61" font-size="8.8" fill="#1E293B">+ sessionHistory: List&lt;GameSession&gt;</text>
+              <text x="8" y="73" font-size="8.8" fill="#1E293B">+ pendingFinalReveal: bool</text>
+              <text x="8" y="92" font-size="8.8" fill="#0F172A">+ initialize() / startNewGame()</text>
+              <text x="8" y="105" font-size="8.8" fill="#0F172A">+ submitStationCode() / requestHint()</text>
+              <text x="8" y="118" font-size="8.8" fill="#0F172A">+ submitAnswer() / onGameEvent()</text>
+            </g>
+
+            <!-- GameEngineService -->
+            <g transform="translate(310, 18)">
+              <rect width="275" height="128" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.8" />
+              <line x1="0" y1="26" x2="275" y2="26" stroke="#0F172A" stroke-width="1.2" />
+              <line x1="0" y1="64" x2="275" y2="64" stroke="#0F172A" stroke-width="1" />
+              <text x="137" y="18" text-anchor="middle" font-size="11.5" font-weight="700"
+                fill="#0F172A">GameEngineService</text>
+              <text x="8" y="40" font-size="8.8" fill="#1E293B">+ scenario: Scenario</text>
+              <text x="8" y="52" font-size="8.8" fill="#1E293B">+ repository: GameSessionRepository</text>
+              <text x="8" y="61" font-size="8.5" fill="#1E293B">+ eventPublisher: GameEventPublisher</text>
+              <text x="8" y="78" font-size="8.8" fill="#0F172A">+ startNewSession(): Future&lt;GameSession&gt;</text>
+              <text x="8" y="91" font-size="8.8" fill="#0F172A">+ processStationInput(...): TaskActionResult</text>
+              <text x="8" y="104" font-size="8.8" fill="#0F172A">+ requestHint(...) / submitAnswer(...)</text>
+              <text x="8" y="117" font-size="8.8" fill="#0F172A">+ getDynamicGuidance(session, task): String</text>
+            </g>
+
+            <!-- GameSessionRepository -->
+            <g transform="translate(642, 18)">
+              <rect width="205" height="106" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+              <line x1="0" y1="32" x2="205" y2="32" stroke="#15803D" stroke-width="1.2" />
+              <text x="102" y="13" text-anchor="middle" font-size="8.5" fill="#15803D">&lt;&lt;interface&gt;&gt;</text>
+              <text x="102" y="26" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">GameSessionRepository</text>
+              <text x="8" y="48" font-size="8.6" fill="#0F172A">+ saveSession(session)</text>
+              <text x="8" y="62" font-size="8.6" fill="#0F172A">+ getActiveSession(scenario)</text>
+              <text x="8" y="76" font-size="8.6" fill="#0F172A">+ getSessionHistory(scenario)</text>
+              <text x="8" y="90" font-size="8.6" fill="#0F172A">+ archiveActiveSessions(id)</text>
+            </g>
+
+            <!-- SqliteGameSessionRepository -->
+            <g transform="translate(876, 18)">
+              <rect width="186" height="106" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+              <line x1="0" y1="26" x2="186" y2="26" stroke="#15803D" stroke-width="1.2" />
+              <line x1="0" y1="56" x2="186" y2="56" stroke="#15803D" stroke-width="1" />
+              <text x="93" y="17" text-anchor="middle" font-size="10" font-weight="700"
+                fill="#0F172A">SqliteGameSessionRepo</text>
+              <text x="7" y="40" font-size="8.4" fill="#1E293B">- _databaseProvider</text>
+              <text x="7" y="51" font-size="8.4" fill="#1E293B">- AppDatabase (SQLite)</text>
+              <text x="7" y="71" font-size="8.4" fill="#0F172A">+ saveSession() [txn]</text>
+              <text x="7" y="84" font-size="8.4" fill="#0F172A">+ getActive / History()</text>
+              <text x="7" y="97" font-size="8.4" fill="#0F172A">+ archiveActiveSessions()</text>
+            </g>
+
+            <!-- ===== ROW 2: OBSERVER (left) + ENTITIES & BUILDER (center) + ADAPTER (right) ===== -->
+            <!-- Observer group -->
+            <g transform="translate(18, 194)">
+              <rect width="235" height="62" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />
+              <line x1="0" y1="28" x2="235" y2="28" stroke="#B45309" stroke-width="1" />
+              <text x="117" y="12" text-anchor="middle" font-size="8.2" fill="#B45309">&lt;&lt;interface •
+                Observer&gt;&gt;</text>
+              <text x="117" y="24" text-anchor="middle" font-size="10.2" font-weight="700"
+                fill="#0F172A">GameEventListener</text>
+              <text x="8" y="46" font-size="8.8" fill="#0F172A">+ onGameEvent(event: GameEvent)</text>
+            </g>
+
+            <g transform="translate(18, 286)">
+              <rect width="235" height="92" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />
+              <line x1="0" y1="24" x2="235" y2="24" stroke="#B45309" stroke-width="1" />
+              <text x="117" y="16" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">GameEventPublisher</text>
+              <text x="8" y="40" font-size="8.6" fill="#1E293B">- _listeners: List&lt;GameEventListener&gt;</text>
+              <text x="8" y="56" font-size="8.6" fill="#0F172A">+ subscribe(listener)</text>
+              <text x="8" y="69" font-size="8.6" fill="#0F172A">+ unsubscribe(listener)</text>
+              <text x="8" y="82" font-size="8.6" fill="#0F172A">+ publish(event: GameEvent)</text>
+            </g>
+
+            <g transform="translate(18, 404)">
+              <rect width="235" height="86" fill="#FFFBEB" stroke="#B45309" stroke-width="1.3" />
+              <line x1="0" y1="26" x2="235" y2="26" stroke="#B45309" stroke-width="1" />
+              <text x="117" y="12" text-anchor="middle" font-size="8.2" fill="#B45309">&lt;&lt;abstract&gt;&gt;</text>
+              <text x="117" y="23" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">GameEvent</text>
+              <text x="8" y="41" font-size="8.4" fill="#334155">• TaskStartedEvent</text>
+              <text x="8" y="53" font-size="8.4" fill="#334155">• HintUsedEvent / WrongAnswerEvent</text>
+              <text x="8" y="65" font-size="8.4" fill="#334155">• TaskCompletedEvent</text>
+              <text x="8" y="77" font-size="8.4" fill="#334155">• ScenarioCompletedEvent</text>
+            </g>
+
+            <!-- GameSession & Scenario & Builder -->
+            <g transform="translate(310, 194)">
+              <rect width="215" height="114" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+              <line x1="0" y1="24" x2="215" y2="24" stroke="#0F172A" stroke-width="1" />
+              <line x1="0" y1="76" x2="215" y2="76" stroke="#0F172A" stroke-width="1" />
+              <text x="107" y="16" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">GameSession</text>
+              <text x="8" y="38" font-size="8.5" fill="#1E293B">+ id, scenarioId, isActive</text>
+              <text x="8" y="50" font-size="8.5" fill="#1E293B">+ taskProgress: Map&lt;String, Context&gt;</text>
+              <text x="8" y="62" font-size="8.5" fill="#1E293B">+ discoveredClues: List&lt;String&gt;</text>
+              <text x="8" y="72" font-size="8.5" fill="#1E293B">+ totalScore / isCompleted</text>
+              <text x="8" y="90" font-size="8.5" fill="#0F172A">+ startNew(id, scenario)</text>
+              <text x="8" y="103" font-size="8.5" fill="#0F172A">+ addDiscoveredClue(clue)</text>
+            </g>
+
+            <g transform="translate(555, 194)">
+              <rect width="225" height="114" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+              <line x1="0" y1="26" x2="225" y2="26" stroke="#0F172A" stroke-width="1" />
+              <line x1="0" y1="74" x2="225" y2="74" stroke="#0F172A" stroke-width="1" />
+              <text x="112" y="12" text-anchor="middle" font-size="8" fill="#475569">&lt;&lt;Builder
+                Product&gt;&gt;</text>
+              <text x="112" y="23" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">Scenario</text>
+              <text x="8" y="40" font-size="8.5" fill="#1E293B">+ id, title, introStory, finalRevealStory</text>
+              <text x="8" y="52" font-size="8.5" fill="#1E293B">+ groups: List&lt;TaskGroup&gt;</text>
+              <text x="8" y="64" font-size="8.5" fill="#1E293B">+ tasksById / tasksByStationCode</text>
+              <text x="8" y="88" font-size="8.5" fill="#0F172A">+ allTasks: List&lt;QuestTask&gt;</text>
+              <text x="8" y="102" font-size="8.2" fill="#475569">(Created by ScenarioBuilder.build())</text>
+            </g>
+
+            <!-- ScenarioBuilder -->
+            <g transform="translate(555, 336)">
+              <rect width="225" height="96" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="1.5" />
+              <line x1="0" y1="26" x2="225" y2="26" stroke="#1D4ED8" stroke-width="1" />
+              <text x="112" y="12" text-anchor="middle" font-size="8" fill="#1D4ED8">&lt;&lt;Builder&gt;&gt;</text>
+              <text x="112" y="23" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">ScenarioBuilder</text>
+              <text x="8" y="41" font-size="8.5" fill="#0F172A">+ setId() / setTitle() / addGroup()</text>
+              <text x="8" y="54" font-size="8.5" fill="#0F172A">+ setIntroStory() / setFinalRevealStory()</text>
+              <text x="8" y="67" font-size="8.5" fill="#0F172A">+ build(): Scenario</text>
+              <text x="8" y="82" font-size="8.2" fill="#B91C1C">DFS Cycle / Dup ID / Unknown Prereq</text>
+            </g>
+
+            <!-- Adapter Pattern (Right Side) -->
+            <g transform="translate(822, 168)">
+              <rect width="240" height="66" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5" />
+              <line x1="0" y1="28" x2="240" y2="28" stroke="#15803D" stroke-width="1" />
+              <text x="120" y="12" text-anchor="middle" font-size="8.2" fill="#15803D">&lt;&lt;interface •
+                Adapter&gt;&gt;</text>
+              <text x="120" y="24" text-anchor="middle" font-size="10" font-weight="700"
+                fill="#0F172A">StationCodeInputAdapter</text>
+              <text x="8" y="43" font-size="8.5" fill="#0F172A">+ source: StationCodeSource</text>
+              <text x="8" y="56" font-size="8.5" fill="#0F172A">+ adapt(raw: String?): StationScanResult</text>
+            </g>
+
+            <g transform="translate(812, 266)">
+              <rect width="122" height="52" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4" />
+              <line x1="0" y1="22" x2="122" y2="22" stroke="#15803D" stroke-width="1" />
+              <text x="61" y="15" text-anchor="middle" font-size="9" font-weight="700"
+                fill="#0F172A">QrPayloadAdapter</text>
+              <text x="6" y="36" font-size="7.8" fill="#475569">QR:, campusquest://</text>
+              <text x="6" y="47" font-size="7.8" fill="#475569">adapt(raw)</text>
+            </g>
+
+            <g transform="translate(944, 266)">
+              <rect width="124" height="52" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4" />
+              <line x1="0" y1="22" x2="124" y2="22" stroke="#15803D" stroke-width="1" />
+              <text x="62" y="15" text-anchor="middle" font-size="8.6" font-weight="700"
+                fill="#0F172A">ManualCodeAdapter</text>
+              <text x="6" y="36" font-size="7.8" fill="#475569">Windows / Manuel</text>
+              <text x="6" y="47" font-size="7.8" fill="#475569">adapt(raw)</text>
+            </g>
+
+            <!-- ===== ROW 3: COMPOSITE (right-bottom) & STATE (left-bottom) ===== -->
+            <!-- QuestTask -->
+            <g transform="translate(310, 354)">
+              <rect width="215" height="92" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+              <line x1="0" y1="24" x2="215" y2="24" stroke="#0F172A" stroke-width="1" />
+              <line x1="0" y1="68" x2="215" y2="68" stroke="#0F172A" stroke-width="1" />
+              <text x="107" y="16" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">QuestTask</text>
+              <text x="8" y="38" font-size="8.4" fill="#1E293B">+ id, stationCode, answerType</text>
+              <text x="8" y="50" font-size="8.4" fill="#1E293B">+ hints, discoveredClue</text>
+              <text x="8" y="62" font-size="8.4" fill="#1E293B">+ prerequisites: List&lt;String&gt;</text>
+              <text x="8" y="83" font-size="8.5" fill="#0F172A">+ validateAnswer(rawInput): bool</text>
+            </g>
+
+            <!-- Composite Pattern -->
+            <g transform="translate(820, 374)">
+              <rect width="242" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+              <line x1="0" y1="28" x2="242" y2="28" stroke="#1D4ED8" stroke-width="1" />
+              <text x="121" y="12" text-anchor="middle" font-size="8.2" fill="#1D4ED8">&lt;&lt;abstract •
+                Composite&gt;&gt;</text>
+              <text x="121" y="24" text-anchor="middle" font-size="10.2" font-weight="700"
+                fill="#0F172A">QuestComponent</text>
+              <text x="8" y="42" font-size="8.4" fill="#0F172A">+ totalTaskCount(): int</text>
+              <text x="8" y="54" font-size="8.4" fill="#0F172A">+ completedTaskCount(ids): int</text>
+              <text x="8" y="66" font-size="8.4" fill="#0F172A">+ completionPercentage(ids): double</text>
+              <text x="8" y="76" font-size="8.4" fill="#0F172A">+ flattenTasks(): List&lt;QuestTask&gt;</text>
+            </g>
+
+            <g transform="translate(808, 494)">
+              <rect width="120" height="62" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4" />
+              <line x1="0" y1="22" x2="120" y2="22" stroke="#1D4ED8" stroke-width="1" />
+              <text x="60" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">TaskLeaf</text>
+              <text x="6" y="37" font-size="8.2" fill="#1E293B">+ task: QuestTask</text>
+              <text x="6" y="51" font-size="8.2" fill="#475569">totalTaskCount() = 1</text>
+            </g>
+
+            <g transform="translate(942, 494)">
+              <rect width="126" height="62" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4" />
+              <line x1="0" y1="22" x2="126" y2="22" stroke="#1D4ED8" stroke-width="1" />
+              <text x="63" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">TaskGroup</text>
+              <text x="6" y="37" font-size="8.2" fill="#1E293B">- _children: List</text>
+              <text x="6" y="51" font-size="8.2" fill="#475569">Özyinelemeli toplam</text>
+            </g>
+
+            <!-- State Pattern -->
+            <g transform="translate(18, 524)">
+              <rect width="248" height="122" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.6" />
+              <line x1="0" y1="26" x2="248" y2="26" stroke="#0F172A" stroke-width="1" />
+              <line x1="0" y1="74" x2="248" y2="74" stroke="#0F172A" stroke-width="1" />
+              <text x="124" y="12" text-anchor="middle" font-size="8" fill="#475569">&lt;&lt;State
+                Context&gt;&gt;</text>
+              <text x="124" y="23" text-anchor="middle" font-size="10.2" font-weight="700"
+                fill="#0F172A">TaskProgressContext</text>
+              <text x="8" y="39" font-size="8.4" fill="#1E293B">+ task: QuestTask / _state: TaskState</text>
+              <text x="8" y="51" font-size="8.4" fill="#1E293B">+ wrongAttempts / usedHintIndices</text>
+              <text x="8" y="63" font-size="8.4" fill="#1E293B">+ earnedScore: int</text>
+              <text x="8" y="88" font-size="8.4" fill="#0F172A">+ calculateCurrentScore(): int</text>
+              <text x="8" y="100" font-size="8.4" fill="#0F172A">+ checkPrerequisites() / scanStation()</text>
+              <text x="8" y="112" font-size="8.4" fill="#0F172A">+ requestHint(i) / submitAnswer(raw)</text>
+            </g>
+
+            <g transform="translate(332, 502)">
+              <rect width="265" height="92" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5" />
+              <line x1="0" y1="28" x2="265" y2="28" stroke="#B91C1C" stroke-width="1" />
+              <text x="132" y="12" text-anchor="middle" font-size="8.2" fill="#B91C1C">&lt;&lt;abstract •
+                State&gt;&gt;</text>
+              <text x="132" y="24" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="#0F172A">TaskState</text>
+              <text x="8" y="42" font-size="8.4" fill="#0F172A">+ status: TaskStatus</text>
+              <text x="8" y="54" font-size="8.4" fill="#0F172A">+ onCheckPrerequisites(ctx, ids): bool</text>
+              <text x="8" y="66" font-size="8.4" fill="#0F172A">+ onScan(ctx) / onRequestHint(ctx, i)</text>
+              <text x="8" y="78" font-size="8.4" fill="#0F172A">+ onSubmitAnswer(ctx, raw) / fromStatus()</text>
+            </g>
+
+            <!-- 4 Concrete States -->
+            <g transform="translate(274, 636)">
+              <rect width="112" height="44" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+              <text x="56" y="18" text-anchor="middle" font-size="9.2" font-weight="700"
+                fill="#0F172A">LockedState</text>
+              <text x="56" y="34" text-anchor="middle" font-size="8" fill="#64748B">status = locked</text>
+            </g>
+            <g transform="translate(398, 636)">
+              <rect width="112" height="44" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4" />
+              <text x="56" y="18" text-anchor="middle" font-size="9.2" font-weight="700"
+                fill="#0F172A">ReadyState</text>
+              <text x="56" y="34" text-anchor="middle" font-size="8" fill="#15803D">status = ready</text>
+            </g>
+            <g transform="translate(522, 636)">
+              <rect width="122" height="44" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4" />
+              <text x="61" y="18" text-anchor="middle" font-size="9.2" font-weight="700"
+                fill="#0F172A">InProgressState</text>
+              <text x="61" y="34" text-anchor="middle" font-size="8" fill="#B45309">status = inProgress</text>
+            </g>
+            <g transform="translate(656, 636)">
+              <rect width="122" height="44" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4" />
+              <text x="61" y="18" text-anchor="middle" font-size="9.2" font-weight="700"
+                fill="#0F172A">CompletedState</text>
+              <text x="61" y="34" text-anchor="middle" font-size="8" fill="#1D4ED8">status = completed</text>
+            </g>
+
+            <!-- ===== RELATIONSHIPS / ARROWS ===== -->
+            <!-- GameViewModel -> GameEngineService -->
+            <line x1="253" y1="80" x2="310" y2="80" stroke="#334155" stroke-width="1.4" marker-end="url(#uml-assoc)" />
+            <!-- GameViewModel implements GameEventListener -->
+            <line x1="135" y1="146" x2="135" y2="194" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="5,3"
+              marker-end="url(#uml-impl)" />
+            <!-- GameEngineService -> GameSessionRepository -->
+            <line x1="585" y1="70" x2="642" y2="70" stroke="#334155" stroke-width="1.4" marker-end="url(#uml-assoc)" />
+            <!-- SqliteRepo implements GameSessionRepository -->
+            <line x1="876" y1="70" x2="847" y2="70" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="5,3"
+              marker-end="url(#uml-impl)" />
+            <!-- GameEngineService -> GameSession & Scenario -->
+            <line x1="418" y1="146" x2="418" y2="194" stroke="#334155" stroke-width="1.4"
+              marker-end="url(#uml-assoc)" />
+            <path d="M 520 146 L 520 172 L 668 172 L 668 194" fill="none" stroke="#334155" stroke-width="1.4"
+              marker-end="url(#uml-assoc)" />
+            <!-- GameEngineService -> GameEventPublisher -->
+            <path d="M 340 146 L 340 166 L 278 166 L 278 330 L 253 330" fill="none" stroke="#334155" stroke-width="1.3"
+              marker-end="url(#uml-assoc)" />
+            <!-- GameEngineService -> StationCodeInputAdapter -->
+            <path d="M 585 130 L 795 130 L 795 198 L 822 198" fill="none" stroke="#334155" stroke-width="1.3"
+              stroke-dasharray="4,2" marker-end="url(#uml-assoc)" />
+
+            <!-- Publisher -> Listener & GameEvent -->
+            <line x1="135" y1="286" x2="135" y2="256" stroke="#334155" stroke-width="1.4"
+              marker-end="url(#uml-assoc)" />
+            <line x1="135" y1="378" x2="135" y2="404" stroke="#334155" stroke-width="1.3" stroke-dasharray="4,2"
+              marker-end="url(#uml-assoc)" />
+
+            <!-- ScenarioBuilder creates Scenario -->
+            <line x1="668" y1="336" x2="668" y2="308" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="4,2"
+              marker-end="url(#uml-assoc)" />
+            <text x="674" y="326" font-size="8" fill="#1D4ED8">&lt;&lt;builds&gt;&gt;</text>
+
+            <!-- Adapters implement StationCodeInputAdapter -->
+            <path d="M 873 266 L 873 250 L 942 250 L 942 234" fill="none" stroke="#1D4ED8" stroke-width="1.4"
+              stroke-dasharray="5,3" marker-end="url(#uml-impl)" />
+            <path d="M 1006 266 L 1006 250 L 942 250" fill="none" stroke="#1D4ED8" stroke-width="1.4"
+              stroke-dasharray="5,3" />
+
+            <!-- Composite inheritance -->
+            <path d="M 868 494 L 868 474 L 941 474 L 941 454" fill="none" stroke="#0F172A" stroke-width="1.4"
+              marker-end="url(#uml-inherit)" />
+            <path d="M 1005 494 L 1005 474 L 941 474" fill="none" stroke="#0F172A" stroke-width="1.4" />
+            <!-- TaskLeaf -> QuestTask -->
+            <path d="M 808 524 L 620 524 L 620 456 L 525 456 L 525 426" fill="none" stroke="#334155" stroke-width="1.3"
+              marker-end="url(#uml-assoc)" />
+            <!-- Scenario -> TaskGroup -->
+            <path d="M 780 280 L 796 280 L 796 414 L 820 414" fill="none" stroke="#0F172A" stroke-width="1.3"
+              marker-start="url(#uml-comp)" marker-end="url(#uml-assoc)" />
+
+            <!-- GameSession -> TaskProgressContext -->
+            <path d="M 310 288 L 288 288 L 288 552 L 266 552" fill="none" stroke="#0F172A" stroke-width="1.4"
+              marker-start="url(#uml-comp)" marker-end="url(#uml-assoc)" />
+            <!-- TaskProgressContext -> QuestTask -->
+            <path d="M 266 534 L 296 534 L 296 400 L 310 400" fill="none" stroke="#334155" stroke-width="1.3"
+              marker-end="url(#uml-assoc)" />
+            <!-- TaskProgressContext -> TaskState -->
+            <line x1="266" y1="572" x2="332" y2="572" stroke="#0F172A" stroke-width="1.4" marker-start="url(#uml-comp)"
+              marker-end="url(#uml-assoc)" />
+
+            <!-- Concrete States extend TaskState -->
+            <path d="M 330 636 L 330 614 L 465 614 L 465 594" fill="none" stroke="#0F172A" stroke-width="1.4"
+              marker-end="url(#uml-inherit)" />
+            <path d="M 454 636 L 454 614" fill="none" stroke="#0F172A" stroke-width="1.4" />
+            <path d="M 583 636 L 583 614 L 465 614" fill="none" stroke="#0F172A" stroke-width="1.4" />
+            <path d="M 717 636 L 717 614 L 465 614" fill="none" stroke="#0F172A" stroke-width="1.4" />
+
+            <!-- Legend -->
+            <g transform="translate(18, 694)">
+              <rect width="1044" height="32" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+              <text x="14" y="20" font-size="8.8" font-weight="700" fill="#0F172A">Gösterim:</text>
+              <line x1="82" y1="16" x2="128" y2="16" stroke="#0F172A" stroke-width="1.4"
+                marker-end="url(#uml-inherit)" />
+              <text x="136" y="20" font-size="8.6" fill="#334155">Kalıtım (extends)</text>
+              <line x1="245" y1="16" x2="291" y2="16" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="5,3"
+                marker-end="url(#uml-impl)" />
+              <text x="299" y="20" font-size="8.6" fill="#334155">Gerçekleştirme (implements)</text>
+              <line x1="468" y1="16" x2="514" y2="16" stroke="#0F172A" stroke-width="1.4" marker-start="url(#uml-comp)"
+                marker-end="url(#uml-assoc)" />
+              <text x="522" y="20" font-size="8.6" fill="#334155">Bileşim (Composition)</text>
+              <line x1="654" y1="16" x2="700" y2="16" stroke="#334155" stroke-width="1.4"
+                marker-end="url(#uml-assoc)" />
+              <text x="708" y="20" font-size="8.6" fill="#334155">İlişki / Kullanım (uses)</text>
+              <line x1="846" y1="16" x2="892" y2="16" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="4,2"
+                marker-end="url(#uml-assoc)" />
+              <text x="900" y="20" font-size="8.6" fill="#334155">Üretim / Bağımlılık</text>
+            </g>
+          </svg>
+          <div class="figure-caption">Şekil 2 — Campus Quest UML Sınıf Diyagramı (Domain, 5 GoF Deseni, Repository ve
+            MVVM ViewModel)</div>
+        </div>
+
+        <h3 class="page-break">4.2 UML Durum Diyagramı (State Machine Diagram)</h3>
+        <p>
+          Her <code>QuestTask</code> örneği oturum içinde bir <code>TaskProgressContext</code> tarafından sarılır.
+          Önkoşulu olmayan görevler (<code>T1</code>) doğrudan <code>ReadyState</code>, önkoşulu bulunan görevler
+          (<code>T2</code>–<code>T5</code>) <code>LockedState</code> durumunda başlar. Şekil 3 tüm geçerli geçişleri,
+          koruma koşullarını (guard) ve kendi üzerine dönen idempotent/reddedilen aksiyonları göstermektedir.
+        </p>
+
+        <div class="figure-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" role="img"
+            aria-label="TaskState UML Durum Diyagramı">
+            <defs>
+              <marker id="st-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8"
+                orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A" />
+              </marker>
+              <marker id="st-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309" />
+              </marker>
+              <marker id="st-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C" />
+              </marker>
+              <marker id="st-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="1040" height="430" fill="#FFFFFF" />
+
+            <!-- Initial pseudostate -->
+            <circle cx="32" cy="186" r="10" fill="#0F172A" />
+            <!-- Decision diamond -->
+            <polygon points="88,166 112,186 88,206 64,186" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <line x1="42" y1="186" x2="64" y2="186" stroke="#0F172A" stroke-width="1.6" marker-end="url(#st-arrow)" />
+
+            <!-- State 1: LockedState -->
+            <g transform="translate(152, 146)">
+              <rect width="154" height="80" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2" />
+              <line x1="0" y1="28" x2="154" y2="28" stroke="#64748B" stroke-width="1.2" />
+              <text x="77" y="19" text-anchor="middle" font-size="11.5" font-weight="700"
+                fill="#0F172A">LockedState</text>
+              <text x="77" y="47" text-anchor="middle" font-size="8.6" fill="#475569">status = locked</text>
+              <text x="77" y="64" text-anchor="middle" font-size="8.2" fill="#64748B">Önkoşullar bekleniyor</text>
+            </g>
+
+            <!-- State 2: ReadyState -->
+            <g transform="translate(384, 146)">
+              <rect width="154" height="80" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="2" />
+              <line x1="0" y1="28" x2="154" y2="28" stroke="#15803D" stroke-width="1.2" />
+              <text x="77" y="19" text-anchor="middle" font-size="11.5" font-weight="700"
+                fill="#0F172A">ReadyState</text>
+              <text x="77" y="47" text-anchor="middle" font-size="8.6" fill="#15803D">status = ready</text>
+              <text x="77" y="64" text-anchor="middle" font-size="8.2" fill="#475569">QR taraması bekleniyor</text>
+            </g>
+
+            <!-- State 3: InProgressState -->
+            <g transform="translate(612, 146)">
+              <rect width="166" height="80" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="2" />
+              <line x1="0" y1="28" x2="166" y2="28" stroke="#B45309" stroke-width="1.2" />
+              <text x="83" y="19" text-anchor="middle" font-size="11.5" font-weight="700"
+                fill="#0F172A">InProgressState</text>
+              <text x="83" y="47" text-anchor="middle" font-size="8.6" fill="#B45309">status = inProgress</text>
+              <text x="83" y="64" text-anchor="middle" font-size="8.2" fill="#475569">İpucu &amp; cevap aktif</text>
+            </g>
+
+            <!-- State 4: CompletedState -->
+            <g transform="translate(848, 146)">
+              <rect width="156" height="80" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+              <line x1="0" y1="28" x2="156" y2="28" stroke="#1D4ED8" stroke-width="1.2" />
+              <text x="78" y="19" text-anchor="middle" font-size="11.5" font-weight="700"
+                fill="#0F172A">CompletedState</text>
+              <text x="78" y="47" text-anchor="middle" font-size="8.6" fill="#1D4ED8">status = completed</text>
+              <text x="78" y="64" text-anchor="middle" font-size="8.2" fill="#475569">Puan kalıcı &amp; kilitli</text>
+            </g>
+
+            <!-- Final pseudostate -->
+            <circle cx="926" cy="396" r="11" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+            <circle cx="926" cy="396" r="6.5" fill="#0F172A" />
+
+            <!-- Decision -> LockedState -->
+            <line x1="112" y1="186" x2="152" y2="186" stroke="#0F172A" stroke-width="1.6" marker-end="url(#st-arrow)" />
+            <text x="131" y="176" text-anchor="middle" font-size="7.8" fill="#475569">[prereq≠∅]</text>
+
+            <!-- Decision -> ReadyState (T1) -->
+            <path d="M 88 166 L 88 44 L 461 44 L 461 146" fill="none" stroke="#15803D" stroke-width="1.5"
+              marker-end="url(#st-arrow)" />
+            <text x="275" y="36" text-anchor="middle" font-size="8.5" font-weight="600"
+              fill="#15803D">[prerequisites.isEmpty] (Başlangıç Görevi: T1)</text>
+
+            <!-- Locked -> Ready -->
+            <line x1="306" y1="186" x2="384" y2="186" stroke="#0F172A" stroke-width="1.7" marker-end="url(#st-arrow)" />
+            <text x="345" y="162" text-anchor="middle" font-size="8.2" font-weight="700"
+              fill="#0F172A">checkPrerequisites()</text>
+            <text x="345" y="175" text-anchor="middle" font-size="7.8" fill="#15803D">[tümü tamam]</text>
+
+            <!-- Ready -> InProgress -->
+            <line x1="538" y1="186" x2="612" y2="186" stroke="#0F172A" stroke-width="1.7" marker-end="url(#st-arrow)" />
+            <text x="575" y="162" text-anchor="middle" font-size="8.2" font-weight="700"
+              fill="#0F172A">scanStation()</text>
+            <text x="575" y="175" text-anchor="middle" font-size="7.8" fill="#B45309">/ save, StartedEvent</text>
+
+            <!-- InProgress -> Completed -->
+            <line x1="778" y1="186" x2="848" y2="186" stroke="#0F172A" stroke-width="1.7" marker-end="url(#st-arrow)" />
+            <text x="813" y="150" text-anchor="middle" font-size="8.2" font-weight="700"
+              fill="#0F172A">submitAnswer()</text>
+            <text x="813" y="163" text-anchor="middle" font-size="7.8" fill="#15803D">[doğru cevap]</text>
+            <text x="813" y="175" text-anchor="middle" font-size="7.4" fill="#1D4ED8">/ award, save, publish</text>
+
+            <!-- Self-loop on LockedState (bottom) -->
+            <path d="M 192 226 C 192 278, 268 278, 268 226" fill="none" stroke="#B91C1C" stroke-width="1.4"
+              marker-end="url(#st-arrow-red)" />
+            <rect x="132" y="280" width="196" height="44" rx="3" fill="#FEF2F2" stroke="#FECACA" />
+            <text x="230" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B91C1C">scanStation /
+              requestHint / submitAnswer</text>
+            <text x="230" y="311" text-anchor="middle" font-size="7.8" fill="#7F1D1D">Reddedilir (isSuccess=false, durum
+              değişmez)</text>
+
+            <!-- Self-loop on ReadyState (bottom) -->
+            <path d="M 424 226 C 424 278, 498 278, 498 226" fill="none" stroke="#B91C1C" stroke-width="1.4"
+              marker-end="url(#st-arrow-red)" />
+            <rect x="366" y="280" width="188" height="44" rx="3" fill="#FEF2F2" stroke="#FECACA" />
+            <text x="460" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B91C1C">requestHint /
+              submitAnswer</text>
+            <text x="460" y="311" text-anchor="middle" font-size="7.8" fill="#7F1D1D">Reddedilir ("Önce QR kodunu
+              tarat")</text>
+
+            <!-- Self-loops on InProgressState (top & bottom) -->
+            <path d="M 656 146 C 656 90, 734 90, 734 146" fill="none" stroke="#B45309" stroke-width="1.5"
+              marker-end="url(#st-arrow-amber)" />
+            <rect x="572" y="22" width="246" height="64" rx="3" fill="#FFFBEB" stroke="#FDE68A" />
+            <text x="695" y="38" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B45309">requestHint(i) —
+              İpucu İdempotency</text>
+            <text x="695" y="52" text-anchor="middle" font-size="7.8" fill="#78350F">• İlk kez: -10 puan, save,
+              HintUsedEvent</text>
+            <text x="695" y="65" text-anchor="middle" font-size="7.8" fill="#78350F">• Tekrar: stateChanged=false (ek
+              ceza yok)</text>
+            <text x="695" y="78" text-anchor="middle" font-size="7.8" fill="#78350F">• scanStation(): Zaten devam
+              ediyor</text>
+
+            <path d="M 656 226 C 656 278, 734 278, 734 226" fill="none" stroke="#B91C1C" stroke-width="1.5"
+              marker-end="url(#st-arrow-red)" />
+            <rect x="582" y="280" width="226" height="46" rx="3" fill="#FEF2F2" stroke="#FECACA" />
+            <text x="695" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B91C1C">submitAnswer()
+              [yanlış cevap]</text>
+            <text x="695" y="310" text-anchor="middle" font-size="7.8" fill="#7F1D1D">wrongAttempts++ (-5 puan),
+              saveSession,</text>
+            <text x="695" y="321" text-anchor="middle" font-size="7.8" fill="#7F1D1D">WrongAnswerEvent (durum InProgress
+              kalır)</text>
+
+            <!-- Self-loop on CompletedState (top) -->
+            <path d="M 888 146 C 888 90, 964 90, 964 146" fill="none" stroke="#1D4ED8" stroke-width="1.5"
+              marker-end="url(#st-arrow-blue)" />
+            <rect x="832" y="22" width="198" height="64" rx="3" fill="#EFF6FF" stroke="#BFDBFE" />
+            <text x="931" y="38" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1D4ED8">Ödül İdempotency
+              (Tekrar Koruması)</text>
+            <text x="931" y="52" text-anchor="middle" font-size="7.8" fill="#1E3A8A">• submitAnswer(): reddedilir (puan
+              yok)</text>
+            <text x="931" y="65" text-anchor="middle" font-size="7.8" fill="#1E3A8A">• scanStation():
+              scoreAwarded=false</text>
+            <text x="931" y="78" text-anchor="middle" font-size="7.8" fill="#1E3A8A">• requestHint(açık): salt okunur
+              gösterir</text>
+
+            <!-- CompletedState -> Final -->
+            <line x1="926" y1="226" x2="926" y2="385" stroke="#0F172A" stroke-width="1.6" marker-end="url(#st-arrow)" />
+            <text x="934" y="352" font-size="8.2" fill="#475569">[oturum bitti]</text>
+          </svg>
+          <div class="figure-caption">Şekil 3 — TaskState UML Durum Diyagramı (Geçişler, Guard Koşulları ve İdempotency
+            Döngüleri)</div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 5 ==================== -->
+      <section id="sec-rules">
+        <h2>5. Önemli Oyun Kuralları, Kabul Kontrolleri ve Bilinen Sınırlılıklar</h2>
+
+        <h3>5.1 Puanlama Formülü ve Cevap Doğrulama Politikası</h3>
+        <ul>
+          <li>
+            <strong>Puanlama Formülü:</strong> Her tamamlanan görev
+            <code>TaskScore = max(0, 100 - 10 * H - 5 * W)</code>
+            puan kazandırır (<code>H</code> = tekil ipucu sayısı, <code>W</code> = yanlış deneme sayısı). Tamamlanmamış
+            görevler <code>0</code> puan katkısı verir; 5 görevde maksimum puan <strong>500</strong>'dür.
+          </li>
+          <li>
+            <strong>Cevap Doğrulama (<code>QuestTask.validateAnswer</code>):</strong> Baş ve sondaki boşluklar her zaman
+            kırpılır (<code>trim()</code>). <code>multipleChoice</code> ve <code>shortText</code> cevapları büyük/küçük
+            harf duyarsız karşılaştırılır; <code>numeric</code> cevaplar <code>num.tryParse</code> üzerinden sayısal
+            değer
+            eşitliği ile doğrulanır.
+          </li>
+          <li>
+            <strong>T2/T3 Dinamik Yönlendirmesi:</strong> <code>GameEngineService.getDynamicGuidance</code>, paralel
+            görevlerden yalnızca biri tamamlandığında oyuncuyu diğer eksik istasyona (<em>Bilgisayar Labı</em> veya
+            <em>Merkez Kütüphane</em>), her ikisi de bittiğinde ise <em>Öğrenci Merkezi (T4)</em> durağına yönlendirir.
+          </li>
+        </ul>
+
+        <h3>5.2 Altı Zorunlu Kabul Kontrolü Test Sonuçları</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 6%;">#</th>
+              <th style="width: 22%;">Kabul Kontrolü</th>
+              <th style="width: 42%;">Doğrulanan Davranış ve Senaryo</th>
+              <th style="width: 20%;">Test Kaynağı</th>
+              <th style="width: 10%;">Sonuç</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><strong>Paralellik</strong></td>
+              <td><code>T1→T2→T3</code> ve <code>T1→T3→T2</code> sıralarının her ikisi çalışır; <code>T4</code> ikisi de
+                bitmeden <code>Locked</code> kalır.</td>
+              <td><code>game_engine_test.dart</code>, <code>sqlite_repository_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td><strong>Doğrulama</strong></td>
+              <td>Yanlış cevap görevi tamamlamaz (<code>InProgress</code> kalır, <code>wrongAttempts</code> artar);
+                geçersiz/senaryo dışı QR ilerleme ve puanı değiştirmez.</td>
+              <td><code>game_engine_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><strong>İpucu İdempotency</strong></td>
+              <td>Aynı ipucunun tekrar açılması <code>-10</code> cezasını tekrarlamaz;
+                <code>max(0, 100 - 10H - 5W)</code> ve <code>0</code> alt sınırı doğrulanır.</td>
+              <td><code>game_engine_test.dart</code>, <code>sqlite_repository_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td><strong>Ödül İdempotency</strong></td>
+              <td>Tamamlanmış göreve tekrar doğru cevap veya tekrar QR taraması ek puan vermez; kalıcı kayıt başarısızsa
+                tamamlama olayı yayımlanmaz.</td>
+              <td><code>game_engine_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td><strong>Kalıcılık &amp; Yeni Oturum</strong></td>
+              <td>Yeniden başlatmada görev durumları, yanlış denemeler, ipuçları, günlük ve puan SQLite'tan birebir geri
+                yüklenir; yeni oturum eskiyi arşivler.</td>
+              <td><code>game_engine_test.dart</code>, <code>sqlite_repository_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td><strong>Graf Bütünlüğü</strong></td>
+              <td><code>ScenarioBuilder</code> yinelenen görev ID'si, yinelenen istasyon kodu, bilinmeyen önkoşul,
+                öz-bağımlılık ve 3 renkli DFS döngülerini reddeder.</td>
+              <td><code>game_engine_test.dart</code></td>
+              <td><span class="status-pass">GEÇTİ</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>5.3 Bilinen Sınırlılıklar</h3>
+        <div class="callout warn">
+          <ul>
+            <li>
+              <strong>Masaüstü Kamera Desteği:</strong> <code>mobile_scanner</code> paketi Android ve iOS kameraları
+              için
+              tasarlandığından Windows masaüstü ve kamerasız emülatör ortamlarında canlı kamera akışı devre dışıdır. Bu
+              durum <code>ManualCodeEntryAdapter</code> ile giderilmiş; elle istasyon kodu girişi QR taramayla birebir
+              aynı
+              domain doğrulama hattına bağlanmıştır.
+            </li>
+            <li>
+              <strong>Yerel Tek Cihaz Depolama:</strong> Çevrimdışı (offline-first) tasarım gereği tüm oturumlar cihaz
+              içi
+              SQLite dosyasında saklanır; cihazlar arası bulut senkronizasyonu veya çevrim içi liderlik tablosu kapsam
+              dışındadır.
+            </li>
+            <li>
+              <strong>Opsiyonel Ses Dosyaları:</strong> <code>AudioController</code>, <code>assets/audio/</code> altında
+              harici ses dosyası bulunmadığı ortamlarda hataları sessizce yakalayarak sessiz/güvenli çalışma modunu
+              korur.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 6 ==================== -->
+      <section id="sec-ai">
+        <h2>6. Yapay Zekâ Desteği Beyanı ve Kaynakça</h2>
+
+        <h3>6.1 Yapay Zekâ Desteği Kullanım Beyanı</h3>
+        <p>
+          Bu projenin geliştirme sürecinde katmanlı mimari kurgusu, GoF tasarım desenlerinin (Builder, Composite, State,
+          Observer, Adapter) ve SQLite Repository katmanının taslak kodlaması, birim/entegrasyon testlerinin yazımı,
+          piksel-art UI bileşenlerinin uygulanması ve bu tasarım dokümanının düzenlenmesi aşamalarında yapay zekâ
+          kodlama
+          asistanından (<strong>Google Antigravity / Gemini</strong>) destek alınmıştır. Üretilen tüm sınıflar,
+          veritabanı
+          şeması, puanlama ve idempotency kuralları öğrenci tarafından gözden geçirilmiş; <code>flutter analyze</code>,
+          <code>flutter test</code> ve canlı uygulama akışlarıyla doğrulanarak projeye dâhil edilmiştir.
+        </p>
+
+        <h3>6.2 Kaynakça</h3>
+        <ol>
+          <li>Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1995). <em>Design Patterns: Elements of Reusable
+              Object-Oriented Software</em>. Addison-Wesley.</li>
+          <li>Freeman, E., &amp; Robson, E. (2020). <em>Head First Design Patterns</em> (2nd ed.). O'Reilly Media.</li>
+          <li>Nystrom, R. (2014). <em>Game Programming Patterns</em>. Genever Benning.
+            https://gameprogrammingpatterns.com</li>
+          <li>Refactoring.Guru — <em>Design Patterns Catalog (Builder, Composite, State, Observer, Adapter)</em>.
+            https://refactoring.guru/design-patterns</li>
+          <li>Flutter Documentation — <em>Guide to App Architecture &amp; MVVM</em>.
+            https://docs.flutter.dev/app-architecture</li>
+          <li>ISO/IEC 18004:2015 — <em>QR Code Bar Code Symbology Specification</em>.</li>
+          <li>Kullanılan Flutter Paketleri (pub.dev): <code>sqflite (^2.4.2+1)</code>,
+            <code>sqflite_common_ffi (^2.4.0+3)</code>, <code>mobile_scanner (^7.5.1)</code>,
+            <code>google_fonts (^8.2.1)</code>, <code>audioplayers (^6.7.1)</code>, <code>path (^1.9.1)</code>.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</body>
+
+</html>
