@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Quest — Protokol: Sessiz Kampüs | QR İstasyon Kartları</title>
+  <style>
+    :root {
+      --bg-dark: #0D1117;
+      --surface: #161B22;
+      --border: #30363D;
+      --text: #E6EDF3;
+      --muted: #8B949E;
+      --ready: #3FB950;
+      --completed: #58A6FF;
+      --error: #F85149;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    .page-header {
+      max-width: 1120px;
+      margin: 0 auto 24px auto;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 3px solid #FFFFFF;
+      box-shadow: 6px 6px 0 #000000;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+
+    .page-header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .print-btn {
+      background: var(--ready);
+      color: #000000;
+      border: 2px solid #000000;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000000;
+    }
+
+    .print-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .cards-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--ready);
+      box-shadow: 6px 6px 0 #000000;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .card-invalid {
+      border-color: var(--error);
+    }
+
+    .card-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .badge {
+      background: var(--ready);
+      color: #000000;
+      padding: 4px 8px;
+      font-weight: bold;
+      border: 2px solid #000000;
+    }
+
+    .badge-invalid {
+      background: var(--error);
+      color: #FFFFFF;
+    }
+
+    .group-tag {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .station-title {
+      margin: 4px 0 14px 0;
+      font-size: 19px;
+      color: #FFFFFF;
+      letter-spacing: 0.5px;
+    }
+
+    .qr-frame {
+      width: 240px;
+      height: 240px;
+      background: #FFFFFF;
+      border: 4px solid #000000;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .code-box {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .code-label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    .code-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--completed);
+      letter-spacing: 1.5px;
+    }
+
+    .card-invalid .code-value {
+      color: var(--error);
+    }
+
+    .card-footer {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      body {
+        background: #FFFFFF;
+        color: #000000;
+        padding: 0;
+      }
+
+      .page-header {
+        background: #FFFFFF;
+        color: #000000;
+        border: 2px solid #000000;
+        box-shadow: none;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+      }
+
+      .page-header h1,
+      .page-header p {
+        color: #000000;
+      }
+
+      .print-btn {
+        display: none;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .card {
+        background: #FFFFFF;
+        color: #000000;
+        border: 2.5px solid #000000;
+        box-shadow: none;
+        padding: 12px;
+      }
+
+      .card-invalid {
+        border-style: dashed;
+        border-color: #000000;
+      }
+
+      .badge,
+      .badge-invalid {
+        background: #000000;
+        color: #FFFFFF;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .station-title,
+      .code-value,
+      .card-invalid .code-value,
+      .group-tag,
+      .code-label,
+      .card-footer {
+        color: #000000;
+      }
+
+      .code-box {
+        background: #FFFFFF;
+        border: 1.5px solid #000000;
+      }
+
+      .qr-frame {
+        width: 190px;
+        height: 190px;
+        border: 2px solid #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>CAMPUS QUEST — PROTOKOL: SESSİZ KAMPÜS</h1>
+      <p>Çevrimdışı ISO/IEC 18004 QR İstasyon Kartları • Ekrandan okutun veya yazdırın (Doğru cevap içermez)</p>
+    </div>
+    <button class="print-btn" type="button" onclick="window.print()">KARTLARI YAZDIR</button>
+  </header>
+
+  <main class="cards-grid">
+    
+        <article class="card">
+          <header class="card-header">
+            <span class="badge">KART 1 • T1</span>
+            <span class="group-tag">G1 • Gölgedeki İzler</span>
+          </header>
+          <h2 class="station-title">Mühendislik Panosu</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod IKCU-ST-01"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="15" y="4" width="2" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="5" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="13" y="9" width="3" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="4" y="13" width="2" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="18" y="13" width="6" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="6" y="14" width="2" height="1"/><rect x="9" y="14" width="2" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="14" y="14" width="2" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="20" y="14" width="2" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="11" y="15" width="2" height="1"/><rect x="15" y="15" width="3" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="5" y="16" width="2" height="1"/><rect x="9" y="16" width="4" height="1"/><rect x="14" y="16" width="2" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="2" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="4" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="23" y="19" width="2" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="16" y="20" width="2" height="1"/><rect x="20" y="20" width="3" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="2" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="17" y="22" width="6" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="15" y="23" width="3" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="18" y="24" width="2" height="1"/><rect x="23" y="24" width="2" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">IKCU-ST-01</code>
+          </div>
+          <footer class="card-footer">Önkoşul Yok (Başlangıç İstasyonu)</footer>
+        </article>
+        <article class="card">
+          <header class="card-header">
+            <span class="badge">KART 2 • T2</span>
+            <span class="group-tag">G1 • Gölgedeki İzler</span>
+          </header>
+          <h2 class="station-title">Merkez Kütüphane</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod IKCU-ST-02"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="13" y="4" width="3" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="2" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="7" width="2" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="5" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="13" y="11" width="2" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="6" y="13" width="3" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="14" y="13" width="2" height="1"/><rect x="18" y="13" width="6" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="9" y="14" width="7" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="20" y="14" width="2" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="8" y="15" width="2" height="1"/><rect x="11" y="15" width="7" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="5" y="16" width="4" height="1"/><rect x="10" y="16" width="6" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="2" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="4" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="13" y="19" width="2" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="23" y="19" width="2" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="16" y="20" width="2" height="1"/><rect x="20" y="20" width="3" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="19" y="22" width="4" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="14" y="23" width="4" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="2" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="18" y="24" width="2" height="1"/><rect x="23" y="24" width="2" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">IKCU-ST-02</code>
+          </div>
+          <footer class="card-footer">Önkoşul: T1 (T3 ile paralel)</footer>
+        </article>
+        <article class="card">
+          <header class="card-header">
+            <span class="badge">KART 3 • T3</span>
+            <span class="group-tag">G1 • Gölgedeki İzler</span>
+          </header>
+          <h2 class="station-title">Bilgisayar Labı</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod IKCU-ST-03"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="14" y="6" width="3" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="15" y="8" width="2" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="14" y="9" width="2" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="13" y="11" width="2" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="18" y="13" width="6" height="1"/><rect x="4" y="14" width="5" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="12" y="14" width="4" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="20" y="14" width="2" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="8" y="15" width="2" height="1"/><rect x="13" y="15" width="5" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="5" y="16" width="2" height="1"/><rect x="8" y="16" width="3" height="1"/><rect x="13" y="16" width="3" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="2" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="12" y="17" width="2" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="4" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="13" y="19" width="2" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="23" y="19" width="2" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="16" y="20" width="2" height="1"/><rect x="20" y="20" width="3" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="13" y="21" width="3" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="19" y="22" width="4" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="14" y="23" width="4" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="2" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="18" y="24" width="2" height="1"/><rect x="23" y="24" width="2" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">IKCU-ST-03</code>
+          </div>
+          <footer class="card-footer">Önkoşul: T1 (T2 ile paralel)</footer>
+        </article>
+        <article class="card">
+          <header class="card-header">
+            <span class="badge">KART 4 • T4</span>
+            <span class="group-tag">G2 • Büyük Yüzleşme</span>
+          </header>
+          <h2 class="station-title">Öğrenci Merkezi</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod IKCU-ST-04"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="2" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="13" y="6" width="4" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="13" y="7" width="2" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="3" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="13" y="9" width="3" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="2" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="4" y="13" width="2" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="14" y="13" width="2" height="1"/><rect x="18" y="13" width="6" height="1"/><rect x="7" y="14" width="5" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="20" y="14" width="2" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="7" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="11" y="15" width="2" height="1"/><rect x="14" y="15" width="4" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="4" y="16" width="9" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="2" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="12" y="17" width="2" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="13" y="18" width="2" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="4" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="13" y="19" width="2" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="23" y="19" width="2" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="3" height="1"/><rect x="16" y="20" width="2" height="1"/><rect x="20" y="20" width="3" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="14" y="21" width="2" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="4" height="1"/><rect x="18" y="22" width="5" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="15" y="23" width="3" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="4" height="1"/><rect x="18" y="24" width="2" height="1"/><rect x="23" y="24" width="2" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">IKCU-ST-04</code>
+          </div>
+          <footer class="card-footer">Önkoşul: T2 ve T3</footer>
+        </article>
+        <article class="card">
+          <header class="card-header">
+            <span class="badge">KART 5 • T5</span>
+            <span class="group-tag">G2 • Büyük Yüzleşme</span>
+          </header>
+          <h2 class="station-title">Rektörlük Arşivi</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod IKCU-ST-05"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="15" y="5" width="2" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="13" y="6" width="2" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="13" y="7" width="2" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="2" height="1"/><rect x="15" y="8" width="2" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="2" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="18" y="13" width="6" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="6" y="14" width="2" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="20" y="14" width="2" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="7" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="14" y="15" width="4" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="4" y="16" width="3" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="2" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="4" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="13" y="19" width="2" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="23" y="19" width="2" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="2" height="1"/><rect x="16" y="20" width="2" height="1"/><rect x="20" y="20" width="3" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="4" height="1"/><rect x="17" y="22" width="6" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="15" y="23" width="3" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="4" height="1"/><rect x="18" y="24" width="2" height="1"/><rect x="23" y="24" width="2" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">IKCU-ST-05</code>
+          </div>
+          <footer class="card-footer">Önkoşul: T4 (Final İstasyonu)</footer>
+        </article>
+        <article class="card card-invalid">
+          <header class="card-header">
+            <span class="badge badge-invalid">TEST KARTI • GEÇERSİZ</span>
+            <span class="group-tag">Kabul Kontrolü #2 (Negatif Test)</span>
+          </header>
+          <h2 class="station-title">Geçersiz / Senaryo Dışı İstasyon</h2>
+          <div class="qr-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR Kod INVALID-QR-999"><rect width="29" height="29" fill="#FFFFFF"/><g fill="#000000"><rect x="4" y="4" width="7" height="1"/><rect x="12" y="4" width="2" height="1"/><rect x="18" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="15" y="8" width="2" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="12" y="9" width="2" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="18" y="10" width="7" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="10" y="12" width="2" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="22" y="12" width="1" height="1"/><rect x="24" y="12" width="1" height="1"/><rect x="4" y="13" width="3" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="15" y="13" width="4" height="1"/><rect x="20" y="13" width="3" height="1"/><rect x="6" y="14" width="5" height="1"/><rect x="14" y="14" width="3" height="1"/><rect x="18" y="14" width="4" height="1"/><rect x="24" y="14" width="1" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="11" y="15" width="2" height="1"/><rect x="14" y="15" width="2" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="23" y="15" width="1" height="1"/><rect x="4" y="16" width="2" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="10" y="16" width="3" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="20" y="16" width="1" height="1"/><rect x="22" y="16" width="2" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="14" y="17" width="3" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="4" y="18" width="7" height="1"/><rect x="12" y="18" width="5" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="20" y="18" width="2" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="4" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="21" y="19" width="1" height="1"/><rect x="24" y="19" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="3" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="14" y="20" width="2" height="1"/><rect x="18" y="20" width="2" height="1"/><rect x="21" y="20" width="2" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="3" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="15" y="21" width="2" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="3" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="2" height="1"/><rect x="15" y="22" width="3" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="22" y="22" width="3" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="15" y="23" width="1" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="4" y="24" width="7" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="17" y="24" width="1" height="1"/><rect x="21" y="24" width="2" height="1"/><rect x="24" y="24" width="1" height="1"/></g></svg>
+          </div>
+          <div class="code-box">
+            <span class="code-label">QR / İSTASYON KODU</span>
+            <code class="code-value">INVALID-QR-999</code>
+          </div>
+          <footer class="card-footer">İlerleme, puan ve yanlış deneme değişmemelidir</footer>
+        </article>
+  </main>
+</body>
+</html>
