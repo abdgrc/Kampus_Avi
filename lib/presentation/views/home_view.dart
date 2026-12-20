@@ -147,7 +147,10 @@ class _HomeViewState extends State<HomeView> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  vm.scenario.title.toUpperCase(),
+                                  vm.scenario.title
+                                      .replaceAll('i', 'İ')
+                                      .replaceAll('ı', 'I')
+                                      .toUpperCase(),
                                   textAlign: TextAlign.center,
                                   style: textTheme.headlineMedium?.copyWith(
                                     color: PixelColors.dialogueWhite,
